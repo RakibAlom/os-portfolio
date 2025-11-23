@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rakib Alom - Portfolio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'win-blue': '#0067C0',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="overflow-hidden h-screen">
+    
+    <!-- Desktop -->
+    <div id="desktop" class="desktop">
+        <div class="desktop-icons" id="desktopIcons"></div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu hidden"></div>
+
+    <!-- Windows Container -->
+    <div id="windowsContainer"></div>
+
+    <!-- Taskbar -->
+    <div class="taskbar">
+        <button id="startBtn" class="start-btn" title="Start">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
+            </svg>
+        </button>
+
+        <div class="taskbar-search" id="taskbarSearchContainer">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search" id="taskbarSearchInput">
+        </div>
+
+        <div class="taskbar-divider"></div>
+
+        <div class="taskbar-apps" id="taskbarApps"></div>
+
+        <div class="system-tray">
+            <button class="tray-icon" id="volumeBtn" title="Volume">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button class="tray-icon" id="networkBtn" title="Network">
+                <i class="fas fa-wifi"></i>
+            </button>
+            <button class="tray-icon" id="batteryBtn" title="Battery">
+                <i class="fas fa-battery-three-quarters"></i>
+            </button>
+            <button class="tray-icon" id="notificationBtn" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">3</span>
+            </button>
+            <div class="datetime" id="datetime">
+                <div class="time">12:00 PM</div>
+                <div class="date">1/1/2024</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results Panel -->
+    <div id="searchResultsPanel" class="search-results-panel hidden">
+        <div class="p-4">
+            <h3 class="text-sm font-semibold mb-3 text-gray-400">Search Results</h3>
+            <div id="searchResultsList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Start Menu -->
+    <div id="startMenu" class="start-menu hidden">
+        <div class="start-header">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="startSearch" placeholder="Search for apps, settings, and documents">
+            </div>
+        </div>
+
+        <div class="start-body">
+            <div class="pinned-section">
+                <div class="section-header">
+                    <span>Pinned</span>
+                    <button id="allAppsBtn">All apps <i class="fas fa-chevron-right ml-1"></i></button>
+                </div>
+                <div class="start-apps" id="pinnedApps"></div>
+            </div>
+
+            <div class="recommended-section" id="recommendedSection">
+                <div class="section-header">
+                    <span>Recommended</span>
+                    <button id="moreRecommendedBtn">More <i class="fas fa-chevron-right ml-1"></i></button>
+                </div>
+                <div class="recommended-items" id="recommendedItems"></div>
+            </div>
+        </div>
+
+        <div class="start-footer">
+            <div class="user-profile" id="userProfile">
+                <div class="user-avatar">RA</div>
+                <span id="userName">Rakib Alom</span>
+            </div>
+            <button class="power-btn" id="powerBtn" title="Power">
+                <i class="fas fa-power-off"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- All Apps View -->
+    <div id="allAppsMenu" class="start-menu hidden">
+        <div class="start-header">
+            <div class="flex items-center gap-3">
+                <button id="backToPinned" class="p-2 hover:bg-white/10 rounded">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h3 class="font-semibold">All Apps</h3>
+            </div>
+        </div>
+        <div class="start-body">
+            <div class="all-apps-list" id="allAppsList"></div>
+        </div>
+    </div>
+
+    <!-- Notification Center -->
+    <div id="notificationCenter" class="notification-center hidden">
+        <div class="notification-header">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-semibold text-lg">Notifications</h3>
+                <button id="clearAllNotifications" class="text-xs text-blue-400 hover:underline">Clear all</button>
+            </div>
+        </div>
+        
+        <div class="notifications-list" id="notificationsList"></div>
+
+        <div class="quick-settings">
+            <h3 class="font-semibold mb-3">Quick Settings</h3>
+            <div class="grid grid-cols-3 gap-2 mb-4" id="quickSettingsGrid"></div>
+            
+            <div class="slider-control">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs"><i class="fas fa-sun mr-2"></i>Brightness</span>
+                    <span class="text-xs" id="brightnessValue">70%</span>
+                </div>
+                <input type="range" id="brightnessSlider" class="w-full" min="0" max="100" value="70">
+            </div>
+            
+            <div class="slider-control">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs"><i class="fas fa-volume-up mr-2"></i>Volume</span>
+                    <span class="text-xs" id="volumeValue">50%</span>
+                </div>
+                <input type="range" id="volumeSlider" class="w-full" min="0" max="100" value="50">
+            </div>
+        </div>
+    </div>
+
+    <!-- Power Menu -->
+    <div id="powerMenu" class="power-menu hidden">
+        <div class="power-option" data-action="sleep">
+            <i class="fas fa-moon"></i>
+            <span>Sleep</span>
+        </div>
+        <div class="power-option" data-action="shutdown">
+            <i class="fas fa-power-off"></i>
+            <span>Shut down</span>
+        </div>
+        <div class="power-option" data-action="restart">
+            <i class="fas fa-sync"></i>
+            <span>Restart</span>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-overlay" id="loginOverlay"></div>
+        <div class="modal-content">
+            <div class="text-center mb-6">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-4xl font-bold shadow-xl">
+                    RA
+                </div>
+                <h2 class="text-2xl font-bold mb-1">Rakib Alom</h2>
+                <p class="text-sm text-gray-400">Enter credentials to continue</p>
+            </div>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <input type="text" id="loginUsername" class="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-lg outline-none focus:border-blue-500 transition" placeholder="Username" required autocomplete="username">
+                </div>
+                <div>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-lg outline-none focus:border-blue-500 transition" placeholder="Password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="w-full px-6 py-3 bg-blue-500 hover:bg-blue-600 rounded-lg font-medium transition">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Sign In
+                </button>
+                <button type="button" id="closeLoginModal" class="w-full px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition">
+                    Cancel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="white" class="loading-icon">
+                <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
+            </svg>
+            <div class="loading-dots">
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Admin Indicator -->
+    <div id="adminIndicator" class="admin-indicator hidden">
+        <i class="fas fa-user-shield mr-2"></i>Admin Mode
+    </div>
+
+    <!-- Overlay for closing menus -->
+    <div id="overlay" class="overlay hidden"></div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/windows.js"></script>
+    <script src="js/apps.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
